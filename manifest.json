@@ -1,0 +1,27 @@
+{
+  "name": "MedHub — платформа для лікарів",
+  "short_name": "MedHub",
+  "description": "Навчання, калькулятори, ІІ-асистент для лікарів",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F3EF",
+  "theme_color": "#5B4FD4",
+  "lang": "uk",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["medical", "education", "health"],
+  "screenshots": []
+}

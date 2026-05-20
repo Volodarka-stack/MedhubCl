@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#5B4FD4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MedHub">
+<meta name="application-name" content="MedHub">
+<meta name="msapplication-TileColor" content="#5B4FD4">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!-- Inline SVG icon as data URI for apple-touch-icon -->
+<style>
+  /* PWA install banner */
+  #pwa-banner {
+    display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+    background:#5B4FD4;color:#fff;padding:12px 20px;border-radius:14px;
+    font-size:13px;font-weight:600;z-index:1000;box-shadow:0 4px 20px rgba(91,79,212,0.4);
+    white-space:nowrap;cursor:pointer;animation:slideUp 0.3s ease;
+    display:flex;align-items:center;gap:8px;
+  }
+  @keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  #pwa-banner.hidden{display:none!important}
+</style>
+<title>MedHub — платформа для лікарів</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F3EF;--surface:#fff;--surface2:#F0EFE9;--border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);--text:#1A1A18;--text2:#6B6B62;--text3:#9E9E93;--purple:#5B4FD4;--purple-l:#ECEAFF;--purple-m:#9B93E8;--teal:#1A9175;--teal-l:#E0F5EE;--amber:#B86A0A;--amber-l:#FDF0DC;--blue:#1B67C9;--blue-l:#E4EEFF;--pink:#C23F72;--pink-l:#FDEAF2;--red:#C0392B;--red-l:#FDECEA;--radius:14px;--radius-sm:8px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);display:flex;justify-content:center;min-height:100vh;padding:24px 16px}
+.phone-wrap{width:390px;max-width:100%}
+.phone{background:#111;border-radius:44px;padding:12px;box-shadow:0 32px 80px rgba(0,0,0,0.25),inset 0 0 0 1px rgba(255,255,255,0.08)}
+.screen{background:var(--bg);border-radius:34px;overflow:hidden;height:812px;display:flex;flex-direction:column}
+.notch{background:var(--surface);padding:14px 20px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;flex-shrink:0}
+.view{display:none;flex-direction:column;flex:1;overflow:hidden}
+.view.active{display:flex;animation:fi 0.18s ease}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.topbar{background:var(--surface);padding:10px 18px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.topbar-row{display:flex;justify-content:space-between;align-items:center}
+.app-logo{font-size:17px;font-weight:700;display:flex;align-items:center;gap:6px}
+.app-logo .dot{width:8px;height:8px;background:var(--purple);border-radius:50%}
+.topbar-actions{display:flex;gap:10px;align-items:center}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;font-size:16px;position:relative}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--pink);border-radius:50%;border:2px solid var(--surface)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--purple-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--purple)}
+.greeting{font-size:12px;color:var(--text3);margin-top:6px}
+.scroll{flex:1;overflow-y:auto;padding:14px 16px 8px;display:flex;flex-direction:column;gap:14px}
+.scroll::-webkit-scrollbar{display:none}
+.section-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric-card{background:var(--surface);border-radius:var(--radius);padding:12px;border:1px solid var(--border)}
+.metric-val{font-size:26px;font-weight:700;line-height:1}
+.metric-lbl{font-size:10px;color:var(--text3);margin-top:3px;font-weight:500}
+.metric-delta{font-size:10px;font-weight:600;margin-top:5px}
+.xp-card{background:var(--purple);border-radius:var(--radius);padding:14px;color:#fff}
+.xp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.xp-level{font-size:13px;font-weight:700}
+.xp-pts{font-size:13px;font-weight:600;opacity:0.85}
+.xp-track{height:6px;background:rgba(255,255,255,0.2);border-radius:3px}
+.xp-fill{height:6px;width:68%;background:#fff;border-radius:3px}
+.xp-hint{font-size:10px;opacity:0.7;margin-top:6px;font-weight:500}
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.event{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);align-items:flex-start;cursor:pointer;transition:background 0.15s}
+.event:last-child{border-bottom:none}
+.event:active{background:var(--surface2)}
+.ev-date-box{min-width:36px;background:var(--purple-l);border-radius:8px;padding:4px;text-align:center}
+.ev-day{font-size:16px;font-weight:700;color:var(--purple);line-height:1}
+.ev-mon{font-size:9px;font-weight:600;color:var(--purple-m)}
+.ev-info{flex:1}
+.ev-name{font-size:12px;font-weight:600}
+.ev-meta{font-size:10px;color:var(--text3);margin-top:2px}
+.badge{display:inline-flex;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:4px}
+.badge-purple{background:var(--purple-l);color:var(--purple)}
+.badge-teal{background:var(--teal-l);color:var(--teal)}
+.badge-blue{background:var(--blue-l);color:var(--blue)}
+.badge-amber{background:var(--amber-l);color:var(--amber)}
+.badge-pink{background:var(--pink-l);color:var(--pink)}
+.badge-red{background:var(--red-l);color:var(--red)}
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:transform 0.12s}
+.tool-card:active{transform:scale(0.97)}
+.tool-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:8px}
+.tool-name{font-size:12px;font-weight:700}
+.tool-desc{font-size:10px;color:var(--text3);margin-top:2px;line-height:1.4}
+.prog-row{display:flex;gap:4px;align-items:center;margin-top:6px}
+.prog-track{flex:1;height:3px;background:var(--border);border-radius:2px}
+.prog-bar{height:3px;border-radius:2px}
+.prog-txt{font-size:9px;color:var(--text3);font-weight:600;min-width:22px;text-align:right}
+/* AI */
+.ai-topbar{background:var(--surface);padding:10px 18px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.ai-header-row{display:flex;align-items:center;gap:10px}
+.back-btn{width:32px;height:32px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;font-size:16px;color:var(--text2);flex-shrink:0}
+.ai-title{font-size:15px;font-weight:700}
+.online-pill{font-size:10px;font-weight:700;background:var(--teal-l);color:var(--teal);padding:3px 9px;border-radius:20px;margin-left:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.chip{font-size:10px;font-weight:600;padding:5px 10px;border-radius:20px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);cursor:pointer;white-space:nowrap;transition:background 0.12s}
+.chip:active{background:var(--purple-l);color:var(--purple)}
+.chat-scroll{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.chat-scroll::-webkit-scrollbar{display:none}
+.msg{max-width:82%;display:flex;flex-direction:column;gap:2px}
+.msg.bot{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.bubble{padding:10px 13px;border-radius:14px;font-size:12px;line-height:1.6;font-weight:500}
+.bubble.bot{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
+.bubble.user{background:var(--purple);color:#fff;border-bottom-right-radius:4px}
+.msg-time{font-size:9px;color:var(--text3);font-weight:500}
+.msg.user .msg-time{text-align:right}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 13px;background:var(--surface);border:1px solid var(--border);border-radius:14px;border-bottom-left-radius:4px;width:fit-content}
+.typing span{width:6px;height:6px;background:var(--text3);border-radius:50%;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-input-wrap{padding:10px 14px 14px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0}
+.chat-input-row{display:flex;gap:8px;align-items:center}
+.chat-input{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:24px;padding:10px 16px;font-size:13px;font-family:'Manrope',sans-serif;color:var(--text);outline:none}
+.chat-input::placeholder{color:var(--text3)}
+.send-btn{width:40px;height:40px;border-radius:50%;background:var(--purple);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;flex-shrink:0;transition:transform 0.1s}
+.send-btn:active{transform:scale(0.92)}
+/* Learn */
+.learn-scroll{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.learn-scroll::-webkit-scrollbar{display:none}
+.course-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform 0.12s;display:flex;align-items:stretch}
+.course-card:active{transform:scale(0.97)}
+.course-thumb{width:56px;min-width:56px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.course-body{padding:12px 14px 12px 4px;flex:1;min-width:0}
+.course-name{font-size:12px;font-weight:700;line-height:1.4;color:var(--text);word-break:break-word}
+.course-meta{font-size:10px;color:var(--text3);margin-top:5px;display:flex;gap:8px;font-weight:500;flex-wrap:wrap}
+.course-prog-bar{height:4px;background:var(--border);border-radius:2px;margin:8px 0 3px}
+.course-prog-fill{height:4px;border-radius:2px}
+.course-prog-label{font-size:10px;color:var(--text3);font-weight:600}
+.video-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform 0.12s;display:flex;align-items:stretch}
+.video-card:active{transform:scale(0.97)}
+.video-thumb{width:64px;min-width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;position:relative;flex-shrink:0}
+.play-btn{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:22px;height:22px;background:rgba(255,255,255,0.92);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--purple)}
+.video-dur{position:absolute;top:6px;left:4px;font-size:8px;font-weight:700;background:rgba(0,0,0,0.5);color:#fff;padding:1px 5px;border-radius:4px}
+.video-body{padding:10px 12px 10px 4px;flex:1;min-width:0}
+.video-kol{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.kol-avatar{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0}
+.kol-name{font-size:10px;font-weight:700;color:var(--text);line-height:1.2}
+.kol-spec{font-size:9px;color:var(--text3)}
+.video-title{font-size:12px;font-weight:600;color:var(--text);line-height:1.45;word-break:break-word}
+.video-meta{font-size:9px;color:var(--text3);margin-top:5px;display:flex;gap:8px;font-weight:500;flex-wrap:wrap}
+/* Вкладки */
+.tabs{display:flex;gap:0;margin-top:10px;background:var(--surface2);border-radius:10px;padding:3px}
+.tab{flex:1;text-align:center;padding:7px 4px;font-size:11px;font-weight:700;color:var(--text3);border-radius:8px;cursor:pointer;transition:all 0.15s}
+.tab.active{background:var(--surface);color:var(--purple);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+/* Фільтр */
+.filter-bar{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border)}
+.filter-bar::-webkit-scrollbar{display:none}
+.fchip{font-size:10px;font-weight:700;padding:5px 11px;border-radius:20px;background:var(--surface2);color:var(--text3);border:1px solid var(--border);cursor:pointer;white-space:nowrap;transition:all 0.15s;flex-shrink:0}
+.fchip.active{background:var(--purple-l);color:var(--purple);border-color:var(--purple-l)}
+/* Контент вкладок */
+.tab-content{display:none;flex:1;overflow:hidden}
+.tab-content.active{display:flex;flex-direction:column}
+/* Кейс-картки */
+.case-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform 0.12s}
+.case-card:active{transform:scale(0.98)}
+.case-header{padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.case-num{font-size:10px;font-weight:700;color:var(--text2)}
+.case-body{padding:10px 14px 14px}
+.case-title{font-size:13px;font-weight:700;color:var(--text);line-height:1.45;margin-bottom:6px}
+.case-desc{font-size:11px;color:var(--text2);line-height:1.55;font-weight:500}
+.case-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.case-tags{display:flex;align-items:center}
+.case-time{font-size:10px;color:var(--text3);font-weight:600}
+/* КАЛЬКУЛЯТОРИ */
+.calc-scroll{flex:1;overflow-y:auto;padding:12px 14px 8px;display:flex;flex-direction:column;gap:10px}
+.calc-scroll::-webkit-scrollbar{display:none}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.calc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:transform 0.12s;display:flex;flex-direction:column;gap:4px}
+.calc-card:active{transform:scale(0.96)}
+.calc-card-icon{font-size:22px;margin-bottom:4px}
+.calc-card-name{font-size:11px;font-weight:700;color:var(--text);line-height:1.3}
+.calc-card-desc{font-size:9px;color:var(--text3);line-height:1.4}
+/* Панель калькулятора */
+.calc-panel{display:none;flex-direction:column;flex:1;overflow:hidden}
+.calc-panel.open{display:flex}
+.calc-header{background:var(--surface);padding:10px 16px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.calc-header-row{display:flex;align-items:center;gap:10px}
+.calc-title{font-size:14px;font-weight:700}
+.calc-body{flex:1;overflow-y:auto;padding:14px 16px}
+.calc-body::-webkit-scrollbar{display:none}
+.field{margin-bottom:12px}
+.field label{font-size:11px;font-weight:700;color:var(--text2);display:block;margin-bottom:5px}
+.field input[type=number],.field select{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;font-size:13px;font-family:'Manrope',sans-serif;background:var(--surface2);color:var(--text);outline:none}
+.field input[type=number]:focus,.field select:focus{border-color:var(--purple)}
+.checkbox-group{display:flex;flex-direction:column;gap:8px}
+.chk-label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface2);padding:9px 12px;border-radius:10px;border:1px solid var(--border)}
+.chk-label input{width:16px;height:16px;accent-color:var(--purple);cursor:pointer}
+.calc-btn{width:100%;padding:13px;background:var(--purple);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;font-family:'Manrope',sans-serif;cursor:pointer;margin-top:4px;transition:opacity 0.15s}
+.calc-btn:active{opacity:0.85}
+.result-box{margin-top:14px;border-radius:12px;padding:14px;display:none}
+.result-box.show{display:block}
+.result-score{font-size:28px;font-weight:700;margin-bottom:4px}
+.result-label{font-size:13px;font-weight:700;margin-bottom:6px}
+.result-desc{font-size:11px;line-height:1.6;font-weight:500}
+.result-low{background:var(--teal-l);color:var(--teal)}
+.result-mod{background:var(--amber-l);color:var(--amber)}
+.result-high{background:var(--red-l);color:var(--red)}
+.result-info{background:var(--blue-l);color:var(--blue)}
+.radio-group{display:flex;flex-direction:column;gap:6px}
+.radio-label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface2);padding:9px 12px;border-radius:10px;border:1px solid var(--border)}
+.radio-label input{accent-color:var(--purple);cursor:pointer}
+/* Profile */
+.profile-scroll{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.profile-scroll::-webkit-scrollbar{display:none}
+.profile-hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center}
+.profile-avatar-big{width:64px;height:64px;border-radius:50%;background:var(--purple-l);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--purple);margin:0 auto 12px}
+.profile-name{font-size:16px;font-weight:700}
+.profile-spec{font-size:12px;color:var(--text3);margin-top:2px;font-weight:500}
+.profile-stats{display:flex;justify-content:center;gap:24px;margin-top:14px}
+.pstat{text-align:center}
+.pstat-val{font-size:18px;font-weight:700}
+.pstat-lbl{font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.04em}
+.achievements{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ach{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;text-align:center}
+.ach-icon{font-size:24px}
+.ach-name{font-size:9px;font-weight:700;color:var(--text2);margin-top:4px;line-height:1.3}
+.settings-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.settings-item{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;cursor:pointer}
+.settings-item:last-child{border-bottom:none}
+.settings-item-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.settings-arrow{margin-left:auto;color:var(--text3)}
+/* Bottom nav */
+.bottom-nav{background:var(--surface);border-top:1px solid var(--border);display:flex;padding:8px 0 20px;flex-shrink:0}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:700;color:var(--text3);cursor:pointer;border:none;background:transparent;transition:color 0.15s;padding:4px 0}
+.nav-btn.active{color:var(--purple)}
+.nav-icon{font-size:22px;line-height:1}
+</style>
+</head>
+<body>
+<div class="phone-wrap"><div class="phone"><div class="screen">
+
+<div class="notch"><span>9:41</span><span>📶🔋</span></div>
+
+<!-- HOME -->
+<div class="view active" id="view-home">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="app-logo"><div class="dot"></div> MedHub</div>
+      <div class="topbar-actions">
+        <button class="icon-btn">🔔<div class="notif-dot"></div></button>
+        <div class="avatar">ОМ</div>
+      </div>
+    </div>
+    <div class="greeting">Доброго ранку, Олексію Миколайовичу 👋</div>
+  </div>
+  <div class="scroll">
+    <div>
+      <div class="section-label">Ваша активність</div>
+      <div class="metrics">
+        <div class="metric-card"><div class="metric-val">12</div><div class="metric-lbl">Модулів пройдено</div><div class="metric-delta" style="color:var(--teal)">↑ +2 за місяць</div></div>
+        <div class="metric-card"><div class="metric-val">680</div><div class="metric-lbl">MedPoints</div><div class="metric-delta" style="color:var(--teal)">↑ +50 сьогодні</div></div>
+        <div class="metric-card"><div class="metric-val">4</div><div class="metric-lbl">Подій у травні</div><div class="metric-delta" style="color:var(--text3)">2 зареєстровано</div></div>
+        <div class="metric-card"><div class="metric-val">38</div><div class="metric-lbl">Днів поспіль</div><div class="metric-delta" style="color:var(--amber)">🔥 Серія</div></div>
+      </div>
+    </div>
+    <div class="xp-card">
+      <div class="xp-row"><span class="xp-level">⭐ Рівень: Експерт</span><span class="xp-pts">680 / 1000</span></div>
+      <div class="xp-track"><div class="xp-fill"></div></div>
+      <div class="xp-hint">320 балів до рівня «Лідер думок»</div>
+    </div>
+    <div>
+      <div class="section-label">Найближчі події</div>
+      <div class="card">
+        <div class="event"><div class="ev-date-box"><div class="ev-day">22</div><div class="ev-mon">ТРА</div></div><div class="ev-info"><div class="ev-name">Круглий стіл: АГ у літніх</div><div class="ev-meta">Онлайн · 18:00–20:00</div><span class="badge badge-purple">Кардіологія</span></div></div>
+        <div class="event"><div class="ev-date-box"><div class="ev-day">28</div><div class="ev-mon">ТРА</div></div><div class="ev-info"><div class="ev-name">Конференція: Діабет 2026</div><div class="ev-meta">Київ · 1 день</div><span class="badge badge-blue">Ендокринологія</span></div></div>
+        <div class="event"><div class="ev-date-box"><div class="ev-day">03</div><div class="ev-mon">ЧЕР</div></div><div class="ev-info"><div class="ev-name">Вебінар: Протоколи ГМНК</div><div class="ev-meta">Онлайн · 12:00–14:00</div><span class="badge badge-teal">Неврологія</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Інструменти</div>
+      <div class="tools-grid">
+        <div class="tool-card" onclick="switchView('ai')"><div class="tool-icon" style="background:var(--purple-l)">🤖</div><div class="tool-name">ІІ-асистент</div><div class="tool-desc">Протоколи, дози, діагностика</div></div>
+        <div class="tool-card" onclick="switchView('learn')"><div class="tool-icon" style="background:var(--teal-l)">🎓</div><div class="tool-name">Навчання</div><div class="tool-desc">Курси з балами НМО</div><div class="prog-row"><div class="prog-track"><div class="prog-bar" style="width:70%;background:var(--teal)"></div></div><span class="prog-txt">7/10</span></div></div>
+        <div class="tool-card" onclick="switchView('calc')"><div class="tool-icon" style="background:var(--amber-l)">🧮</div><div class="tool-name">Калькулятори</div><div class="tool-desc">12 клінічних інструментів</div></div>
+        <div class="tool-card" onclick="switchView('learn');switchTab('videos')"><div class="tool-icon" style="background:var(--blue-l)">🎬</div><div class="tool-name">Відеотека</div><div class="tool-desc">Лекції лідерів думок</div><div class="prog-row"><div class="prog-track"><div class="prog-bar" style="width:25%;background:var(--blue)"></div></div><span class="prog-txt">3/12</span></div></div>
+      </div>
+    </div>
+    <div style="height:4px"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchView('home')"><span class="nav-icon">🏠</span><span class="nav-label">Головна</span></button>
+    <button class="nav-btn" onclick="switchView('learn')"><span class="nav-icon">📚</span><span class="nav-label">Навчання</span></button>
+    <button class="nav-btn" onclick="switchView('ai')"><span class="nav-icon">🤖</span><span class="nav-label">ІІ-помічник</span></button>
+    <button class="nav-btn" onclick="switchView('calc')"><span class="nav-icon">🧮</span><span class="nav-label">Калькулятори</span></button>
+    <button class="nav-btn" onclick="switchView('profile')"><span class="nav-icon">👤</span><span class="nav-label">Профіль</span></button>
+  </div>
+</div>
+
+<!-- AI VIEW -->
+<div class="view" id="view-ai">
+  <div class="ai-topbar">
+    <div class="ai-header-row">
+      <button class="back-btn" onclick="switchView('home')">←</button>
+      <div class="ai-title">🤖 ІІ-асистент</div>
+      <div class="online-pill">● онлайн</div>
+    </div>
+  </div>
+  <div class="chips">
+    <div class="chip" onclick="askChip('Взаємодія препаратів')">Взаємодія препаратів</div>
+    <div class="chip" onclick="askChip('Доза при ХХН')">Доза при ХХН</div>
+    <div class="chip" onclick="askChip('Критерії госпіталізації')">Критерії госпіталізації</div>
+    <div class="chip" onclick="askChip('Новини кардіології')">Новини кардіології</div>
+  </div>
+  <div class="chat-scroll" id="chat-scroll">
+    <div class="msg bot"><div class="bubble bot">Доброго дня! Я ваш медичний асистент. Можу допомогти з клінічними рекомендаціями, дозуванням та диференційною діагностикою. Що вас цікавить?</div><div class="msg-time">09:41</div></div>
+  </div>
+  <div class="chat-input-wrap">
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" type="text" placeholder="Запитайте про протоколи, дози..." onkeydown="handleKey(event)">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEARN HUB VIEW (навчання + відео + кейси) -->
+<div class="view" id="view-learn">
+  <div class="topbar">
+    <div class="topbar-row">
+      <button class="back-btn" onclick="switchView('home')">←</button>
+      <div class="app-logo" style="font-size:15px">📚 Навчання</div>
+      <div style="width:32px"></div>
+    </div>
+    <!-- Вкладки -->
+    <div class="tabs">
+      <div class="tab active" id="tab-courses" onclick="switchTab('courses')">Курси</div>
+      <div class="tab" id="tab-videos" onclick="switchTab('videos')">Відеотека</div>
+      <div class="tab" id="tab-cases" onclick="switchTab('cases')">Клін. випадки</div>
+    </div>
+  </div>
+
+  <!-- Фільтр-чіпи (змінюються залежно від вкладки) -->
+  <div class="filter-bar" id="filter-bar">
+    <div class="fchip active" onclick="filterChip(this,'all')">Усі</div>
+    <div class="fchip" onclick="filterChip(this,'cardio')">Кардіологія</div>
+    <div class="fchip" onclick="filterChip(this,'endo')">Ендокринологія</div>
+    <div class="fchip" onclick="filterChip(this,'neuro')">Неврологія</div>
+    <div class="fchip" onclick="filterChip(this,'pulmo')">Пульмонологія</div>
+  </div>
+
+  <!-- КУРСИ -->
+  <div class="tab-content active" id="content-courses">
+    <div class="learn-scroll">
+
+      <div class="course-card" data-spec="cardio">
+        <div class="course-thumb" style="background:var(--purple-l)">❤️</div>
+        <div class="course-body">
+          <div style="margin-bottom:5px"><span class="badge badge-purple">Кардіологія</span></div>
+          <div class="course-name">Сучасні підходи до лікування артеріальної гіпертензії у 2026 році: від діагностики до вибору терапії</div>
+          <div class="course-meta"><span>⏱ 45 хв</span><span>⭐ 4.9</span><span>🎓 4 бали НМО</span></div>
+          <div class="course-prog-bar"><div class="course-prog-fill" style="width:60%;background:var(--purple)"></div></div>
+          <div class="course-prog-label">60% пройдено</div>
+        </div>
+      </div>
+
+      <div class="course-card" data-spec="endo">
+        <div class="course-thumb" style="background:var(--teal-l)">🧬</div>
+        <div class="course-body">
+          <div style="margin-bottom:5px"><span class="badge badge-teal">Ендокринологія</span></div>
+          <div class="course-name">Цукровий діабет 2 типу: нові алгоритми лікування та місце інноваційних препаратів</div>
+          <div class="course-meta"><span>⏱ 60 хв</span><span>⭐ 4.8</span><span>🎓 5 балів НМО</span></div>
+          <div class="course-prog-bar"><div class="course-prog-fill" style="width:0%;background:var(--teal)"></div></div>
+          <div class="course-prog-label">Не розпочато</div>
+        </div>
+      </div>
+
+      <div class="course-card" data-spec="neuro">
+        <div class="course-thumb" style="background:var(--blue-l)">🧠</div>
+        <div class="course-body">
+          <div style="margin-bottom:5px"><span class="badge badge-blue">Неврологія</span></div>
+          <div class="course-name">Інсульт: сучасна діагностика, тромболітична терапія та реабілітація пацієнтів</div>
+          <div class="course-meta"><span>⏱ 90 хв</span><span>⭐ 5.0</span><span>🎓 6 балів НМО</span></div>
+          <div class="course-prog-bar"><div class="course-prog-fill" style="width:100%;background:var(--blue)"></div></div>
+          <div class="course-prog-label">✅ Завершено</div>
+        </div>
+      </div>
+
+      <div class="course-card" data-spec="pulmo">
+        <div class="course-thumb" style="background:var(--amber-l)">🫁</div>
+        <div class="course-body">
+          <div style="margin-bottom:5px"><span class="badge badge-amber">Пульмонологія</span></div>
+          <div class="course-name">ХОЗЛ та бронхіальна астма: диференційна діагностика та сучасні стандарти лікування</div>
+          <div class="course-meta"><span>⏱ 50 хв</span><span>⭐ 4.7</span><span>🎓 4 бали НМО</span></div>
+          <div class="course-prog-bar"><div class="course-prog-fill" style="width:30%;background:var(--amber)"></div></div>
+          <div class="course-prog-label">30% пройдено</div>
+        </div>
+      </div>
+
+      <div class="course-card" data-spec="cardio">
+        <div class="course-thumb" style="background:var(--pink-l)">💊</div>
+        <div class="course-body">
+          <div style="margin-bottom:5px"><span class="badge badge-pink">Кардіологія</span></div>
+          <div class="course-name">Антикоагулянтна терапія при фібриляції передсердь: НОАК vs варфарин, вибір та моніторинг</div>
+          <div class="course-meta"><span>⏱ 35 хв</span><span>⭐ 4.9</span><span>🎓 3 бали НМО</span></div>
+          <div class="course-prog-bar"><div class="course-prog-fill" style="width:0%;background:var(--pink)"></div></div>
+          <div class="course-prog-label">Не розпочато</div>
+        </div>
+      </div>
+
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- ВІДЕОТЕКА -->
+  <div class="tab-content" id="content-videos">
+    <div class="learn-scroll">
+
+      <div class="video-card" data-spec="cardio">
+        <div class="video-thumb" style="background:var(--purple-l)">
+          <div style="font-size:28px">❤️</div>
+          <div class="play-btn">▶</div>
+          <div class="video-dur">42:18</div>
+        </div>
+        <div class="video-body">
+          <div class="video-kol">
+            <div class="kol-avatar" style="background:var(--purple-l);color:var(--purple)">ВК</div>
+            <div>
+              <div class="kol-name">Проф. Валентина Ковальчук</div>
+              <div class="kol-spec">Кардіолог, ДУ ННЦ «Інститут кардіології»</div>
+            </div>
+          </div>
+          <div class="video-title">Нові Європейські рекомендації ESC 2025 з лікування серцевої недостатності: що змінилось і як застосовувати в практиці</div>
+          <div class="video-meta"><span>👁 2 840</span><span>📅 12 травня 2026</span></div>
+        </div>
+      </div>
+
+      <div class="video-card" data-spec="endo">
+        <div class="video-thumb" style="background:var(--teal-l)">
+          <div style="font-size:28px">🧬</div>
+          <div class="play-btn">▶</div>
+          <div class="video-dur">28:45</div>
+        </div>
+        <div class="video-body">
+          <div class="video-kol">
+            <div class="kol-avatar" style="background:var(--teal-l);color:var(--teal)">МП</div>
+            <div>
+              <div class="kol-name">Доц. Михайло Петренко</div>
+              <div class="kol-spec">Ендокринолог, ХНМУ</div>
+            </div>
+          </div>
+          <div class="video-title">SGLT-2 інгібітори та агоністи рецепторів ГПП-1: клінічний вибір у пацієнтів з ЦД 2 типу та серцево-судинними ризиками</div>
+          <div class="video-meta"><span>👁 1 920</span><span>📅 5 травня 2026</span></div>
+        </div>
+      </div>
+
+      <div class="video-card" data-spec="neuro">
+        <div class="video-thumb" style="background:var(--blue-l)">
+          <div style="font-size:28px">🧠</div>
+          <div class="play-btn">▶</div>
+          <div class="video-dur">55:02</div>
+        </div>
+        <div class="video-body">
+          <div class="video-kol">
+            <div class="kol-avatar" style="background:var(--blue-l);color:var(--blue)">ОС</div>
+            <div>
+              <div class="kol-name">Проф. Олена Савченко</div>
+              <div class="kol-spec">Невролог, ОДМУ, Одеса</div>
+            </div>
+          </div>
+          <div class="video-title">Вторинна профілактика інсульту: антитромботична терапія, контроль АТ та ліпідів — що говорить доказова база 2026 року</div>
+          <div class="video-meta"><span>👁 3 100</span><span>📅 28 квітня 2026</span></div>
+        </div>
+      </div>
+
+      <div class="video-card" data-spec="cardio">
+        <div class="video-thumb" style="background:var(--amber-l)">
+          <div style="font-size:28px">🏛</div>
+          <div class="play-btn">▶</div>
+          <div class="video-dur">1:14:33</div>
+        </div>
+        <div class="video-body">
+          <div style="margin-bottom:5px"><span class="badge badge-amber">Конференція</span></div>
+          <div class="video-title">Круглий стіл «Антикоагуляція при ФП у пацієнтів похилого віку»: дискусія провідних кардіологів України — повний запис</div>
+          <div class="video-meta"><span>👁 5 420</span><span>📅 20 квітня 2026</span></div>
+        </div>
+      </div>
+
+      <div class="video-card" data-spec="endo">
+        <div class="video-thumb" style="background:var(--pink-l)">
+          <div style="font-size:28px">🫘</div>
+          <div class="play-btn">▶</div>
+          <div class="video-dur">38:17</div>
+        </div>
+        <div class="video-body">
+          <div style="margin-bottom:5px"><span class="badge badge-pink">Нефрологія</span></div>
+          <div class="video-title">Хронічна хвороба нирок та цукровий діабет: стратегія нефропротекції та корекція медикаментозної терапії при зниженому ШКФ</div>
+          <div class="video-meta"><span>👁 1 680</span><span>📅 15 квітня 2026</span></div>
+        </div>
+      </div>
+
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- КЛІНІЧНІ ВИПАДКИ -->
+  <div class="tab-content" id="content-cases">
+    <div class="learn-scroll">
+
+      <div class="case-card" data-spec="cardio">
+        <div class="case-header" style="background:var(--purple-l)">
+          <div class="case-num">Кейс #1</div>
+          <span class="badge badge-purple">Кардіологія</span>
+        </div>
+        <div class="case-body">
+          <div class="case-title">Пацієнт 67 років з АТ 180/110 мм рт.ст. та ЦД 2 типу — що призначити першою лінією?</div>
+          <div class="case-desc">Чоловік, 67 р. АГ 3 ст., ЦД 2 типу з мікроальбумінурією, ШКФ 58 мл/хв. Оберіть оптимальну стартову терапію та поясніть вибір.</div>
+          <div class="case-footer">
+            <div class="case-tags"><span class="badge badge-amber">Складний</span><span class="badge badge-purple" style="margin-left:4px">+25 MedPoints</span></div>
+            <div class="case-time">⏱ ~15 хв</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-card" data-spec="cardio">
+        <div class="case-header" style="background:var(--blue-l)">
+          <div class="case-num">Кейс #2</div>
+          <span class="badge badge-blue">Кардіологія</span>
+        </div>
+        <div class="case-body">
+          <div class="case-title">Жінка 52 роки, задишка при навантаженні, набряки, ФВ ЛШ 38% — тактика кардіолога</div>
+          <div class="case-desc">Жінка, 52 р. Прогресуюча задишка 3 місяці. ЕхоКГ: ФВ 38%, дилатація ЛШ. Визначте діагноз та стратегію лікування.</div>
+          <div class="case-footer">
+            <div class="case-tags"><span class="badge badge-teal">Середній</span><span class="badge badge-purple" style="margin-left:4px">+15 MedPoints</span></div>
+            <div class="case-time">⏱ ~10 хв</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-card" data-spec="endo">
+        <div class="case-header" style="background:var(--teal-l)">
+          <div class="case-num">Кейс #3</div>
+          <span class="badge badge-teal">Ендокринологія</span>
+        </div>
+        <div class="case-body">
+          <div class="case-title">Пацієнтка 54 р., ЦД 2 типу, HbA1c 9.2%, ХХН 3б стадії — вибір цукрознижувальної терапії</div>
+          <div class="case-desc">ХХН 3б, ШКФ 32 мл/хв. Метформін приймає. Потрібна інтенсифікація терапії — які препарати безпечні та ефективні?</div>
+          <div class="case-footer">
+            <div class="case-tags"><span class="badge badge-amber">Складний</span><span class="badge badge-purple" style="margin-left:4px">+30 MedPoints</span></div>
+            <div class="case-time">⏱ ~20 хв</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-card" data-spec="neuro">
+        <div class="case-header" style="background:var(--amber-l)">
+          <div class="case-num">Кейс #4</div>
+          <span class="badge badge-blue">Неврологія</span>
+        </div>
+        <div class="case-body">
+          <div class="case-title">Чоловік 59 р., раптова слабкість у лівій руці та порушення мови тривалістю 40 хвилин — ваші дії</div>
+          <div class="case-desc">Симптоми повністю регресували. МРТ DWI без вогнищ. Що сталось? Тактика в стаціонарі та вторинна профілактика?</div>
+          <div class="case-footer">
+            <div class="case-tags"><span class="badge badge-teal">Середній</span><span class="badge badge-purple" style="margin-left:4px">+20 MedPoints</span></div>
+            <div class="case-time">⏱ ~12 хв</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="switchView('home')"><span class="nav-icon">🏠</span><span class="nav-label">Головна</span></button>
+    <button class="nav-btn active" onclick="switchView('learn')"><span class="nav-icon">📚</span><span class="nav-label">Навчання</span></button>
+    <button class="nav-btn" onclick="switchView('ai')"><span class="nav-icon">🤖</span><span class="nav-label">ІІ-помічник</span></button>
+    <button class="nav-btn" onclick="switchView('calc')"><span class="nav-icon">🧮</span><span class="nav-label">Калькулятори</span></button>
+    <button class="nav-btn" onclick="switchView('profile')"><span class="nav-icon">👤</span><span class="nav-label">Профіль</span></button>
+  </div>
+</div>
+
+<!-- КАЛЬКУЛЯТОРИ VIEW -->
+<div class="view" id="view-calc">
+  <!-- Список калькуляторів -->
+  <div id="calc-list" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+    <div class="topbar">
+      <div class="topbar-row">
+        <button class="back-btn" onclick="switchView('home')">←</button>
+        <div class="app-logo" style="font-size:15px">🧮 Калькулятори</div>
+        <div style="width:32px"></div>
+      </div>
+    </div>
+    <div class="calc-scroll">
+      <div class="section-label">Серцево-судинний ризик</div>
+      <div class="calc-grid">
+        <div class="calc-card" onclick="openCalc('cha2ds2')"><div class="calc-card-icon">🫀</div><div class="calc-card-name">CHA₂DS₂-VASc</div><div class="calc-card-desc">Ризик інсульту при ФП</div></div>
+        <div class="calc-card" onclick="openCalc('score2')"><div class="calc-card-icon">📊</div><div class="calc-card-name">SCORE2</div><div class="calc-card-desc">10-річний СС-ризик</div></div>
+        <div class="calc-card" onclick="openCalc('wells_pe')"><div class="calc-card-icon">🫁</div><div class="calc-card-name">Wells для ТЕЛА</div><div class="calc-card-desc">Ймовірність тромбоемболії</div></div>
+        <div class="calc-card" onclick="openCalc('grace')"><div class="calc-card-icon">💔</div><div class="calc-card-name">GRACE</div><div class="calc-card-desc">Ризик при ГКС</div></div>
+      </div>
+      <div class="section-label">Ниркова функція</div>
+      <div class="calc-grid">
+        <div class="calc-card" onclick="openCalc('egfr')"><div class="calc-card-icon">🫘</div><div class="calc-card-name">eGFR (CKD-EPI)</div><div class="calc-card-desc">Швидкість клубочкової фільтрації</div></div>
+        <div class="calc-card" onclick="openCalc('cockcroft')"><div class="calc-card-icon">⚗️</div><div class="calc-card-name">Кокрофт-Голт</div><div class="calc-card-desc">Кліренс креатиніну</div></div>
+      </div>
+      <div class="section-label">Скринінги</div>
+      <div class="calc-grid">
+        <div class="calc-card" onclick="openCalc('phq9')"><div class="calc-card-icon">🧠</div><div class="calc-card-name">PHQ-9</div><div class="calc-card-desc">Скринінг депресії</div></div>
+        <div class="calc-card" onclick="openCalc('gad7')"><div class="calc-card-icon">😟</div><div class="calc-card-name">GAD-7</div><div class="calc-card-desc">Скринінг тривоги</div></div>
+        <div class="calc-card" onclick="openCalc('findrisc')"><div class="calc-card-icon">🩸</div><div class="calc-card-name">FINDRISC</div><div class="calc-card-desc">Ризик цукрового діабету</div></div>
+        <div class="calc-card" onclick="openCalc('stop_bang')"><div class="calc-card-icon">😴</div><div class="calc-card-name">STOP-BANG</div><div class="calc-card-desc">Апное уві сні</div></div>
+      </div>
+      <div class="section-label">Інше</div>
+      <div class="calc-grid">
+        <div class="calc-card" onclick="openCalc('bmi')"><div class="calc-card-icon">⚖️</div><div class="calc-card-name">ІМТ та ожиріння</div><div class="calc-card-desc">Індекс маси тіла + категорія</div></div>
+        <div class="calc-card" onclick="openCalc('child_pugh')"><div class="calc-card-icon">🟡</div><div class="calc-card-name">Child-Pugh</div><div class="calc-card-desc">Тяжкість цирозу печінки</div></div>
+      </div>
+      <div style="height:8px"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="switchView('home')"><span class="nav-icon">🏠</span><span class="nav-label">Головна</span></button>
+      <button class="nav-btn" onclick="switchView('learn')"><span class="nav-icon">📚</span><span class="nav-label">Навчання</span></button>
+      <button class="nav-btn" onclick="switchView('ai')"><span class="nav-icon">🤖</span><span class="nav-label">ІІ-помічник</span></button>
+      <button class="nav-btn active" onclick="switchView('calc')"><span class="nav-icon">🧮</span><span class="nav-label">Калькулятори</span></button>
+      <button class="nav-btn" onclick="switchView('profile')"><span class="nav-icon">👤</span><span class="nav-label">Профіль</span></button>
+    </div>
+  </div>
+
+  <!-- Панель конкретного калькулятора -->
+  <div id="calc-panel" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div class="calc-header">
+      <div class="calc-header-row">
+        <button class="back-btn" onclick="closeCalc()">←</button>
+        <div class="calc-title" id="calc-panel-title"></div>
+      </div>
+    </div>
+    <div class="calc-body" id="calc-panel-body"></div>
+  </div>
+</div>
+
+<!-- PROFILE VIEW -->
+<div class="view" id="view-profile">
+  <div class="topbar">
+    <div class="topbar-row">
+      <button class="back-btn" onclick="switchView('home')">←</button>
+      <div class="app-logo" style="font-size:15px">👤 Мій профіль</div>
+      <div style="width:32px"></div>
+    </div>
+  </div>
+  <div class="profile-scroll">
+    <div class="profile-hero">
+      <div class="profile-avatar-big">ОМ</div>
+      <div class="profile-name">Олексій Миколайович Шевченко</div>
+      <div class="profile-spec">Кардіолог · 14 років досвіду · Київ</div>
+      <div class="profile-stats">
+        <div class="pstat"><div class="pstat-val">680</div><div class="pstat-lbl">Балів</div></div>
+        <div class="pstat"><div class="pstat-val">12</div><div class="pstat-lbl">Курсів</div></div>
+        <div class="pstat"><div class="pstat-val">38</div><div class="pstat-lbl">Днів</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Досягнення</div>
+      <div class="achievements">
+        <div class="ach"><div class="ach-icon">🔥</div><div class="ach-name">Серія 30+ днів</div></div>
+        <div class="ach"><div class="ach-icon">🎓</div><div class="ach-name">10 курсів НМО</div></div>
+        <div class="ach"><div class="ach-icon">⭐</div><div class="ach-name">Рівень Експерт</div></div>
+        <div class="ach"><div class="ach-icon">🧮</div><div class="ach-name">50 розрахунків</div></div>
+        <div class="ach"><div class="ach-icon">🏆</div><div class="ach-name">Топ-10 кардіологів</div></div>
+        <div class="ach" style="opacity:0.35"><div class="ach-icon">👑</div><div class="ach-name">Лідер думок</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Налаштування</div>
+      <div class="settings-list">
+        <div class="settings-item"><div class="settings-item-icon" style="background:var(--purple-l)">🔔</div>Сповіщення<span class="settings-arrow">›</span></div>
+        <div class="settings-item"><div class="settings-item-icon" style="background:var(--teal-l)">🎓</div>Моя спеціалізація<span class="settings-arrow">›</span></div>
+        <div class="settings-item"><div class="settings-item-icon" style="background:var(--blue-l)">📜</div>Мої сертифікати<span class="settings-arrow">›</span></div>
+        <div class="settings-item"><div class="settings-item-icon" style="background:var(--amber-l)">🛡</div>Конфіденційність<span class="settings-arrow">›</span></div>
+      </div>
+    </div>
+    <div style="height:4px"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="switchView('home')"><span class="nav-icon">🏠</span><span class="nav-label">Головна</span></button>
+    <button class="nav-btn" onclick="switchView('learn')"><span class="nav-icon">📚</span><span class="nav-label">Навчання</span></button>
+    <button class="nav-btn" onclick="switchView('ai')"><span class="nav-icon">🤖</span><span class="nav-label">ІІ-помічник</span></button>
+    <button class="nav-btn" onclick="switchView('calc')"><span class="nav-icon">🧮</span><span class="nav-label">Калькулятори</span></button>
+    <button class="nav-btn active" onclick="switchView('profile')"><span class="nav-icon">👤</span><span class="nav-label">Профіль</span></button>
+  </div>
+</div>
+
+</div></div></div>
+
+<script>
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el=document.getElementById('view-'+name);
+  if(el) el.classList.add('active');
+  if(name!=='calc') closeCalc();
+}
+
+/* ===== ВКЛАДКИ ===== */
+const tabFilterMap = {
+  courses: ['all','cardio','endo','neuro','pulmo'],
+  videos:  ['all','cardio','endo','neuro'],
+  cases:   ['all','cardio','endo','neuro']
+};
+const tabFilterLabel = {
+  all:'Усі', cardio:'Кардіологія', endo:'Ендокринологія', neuro:'Неврологія', pulmo:'Пульмонологія'
+};
+
+function switchTab(name) {
+  ['courses','videos','cases'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active', t===name);
+    document.getElementById('content-'+t).classList.toggle('active', t===name);
+  });
+  // оновити фільтр-чіпи
+  const bar = document.getElementById('filter-bar');
+  const specs = tabFilterMap[name];
+  bar.innerHTML = specs.map((s,i)=>
+    `<div class="fchip${i===0?' active':''}" onclick="filterChip(this,'${s}')">${tabFilterLabel[s]}</div>`
+  ).join('');
+  // скинути фільтр
+  applyFilter('all', name);
+}
+
+function filterChip(el, spec) {
+  el.closest('.filter-bar').querySelectorAll('.fchip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  // визначити активну вкладку
+  const activeTab = ['courses','videos','cases'].find(t=>document.getElementById('tab-'+t).classList.contains('active'));
+  applyFilter(spec, activeTab);
+}
+
+function applyFilter(spec, tab) {
+  const content = document.getElementById('content-'+tab);
+  content.querySelectorAll('[data-spec]').forEach(card=>{
+    const match = spec==='all' || card.dataset.spec===spec;
+    card.style.display = match ? '' : 'none';
+  });
+}
+
+
+/* ===== AI ===== */
+const aiResp={
+  'Взаємодія препаратів':'Будь ласка, вкажіть назви препаратів — перевірю взаємодію за базою Drug Interactions.',
+  'Доза при ХХН':'При ХХН корекція дози залежить від ШКФ. Вкажіть препарат та рівень ШКФ пацієнта.',
+  'Критерії госпіталізації':'Критерії залежать від нозології. Уточніть діагноз — надам чинні настанови МОЗ.',
+  'Новини кардіології':'Оновлення в кардіології:\n• ESC 2025: нові пороги діагностики АГ\n• SGLT-2 рекомендовано при ХСН зі збереженою ФВ\n• Оновлено алгоритм антикоагуляції при ФП',
+};
+const defResp=[
+  'Це хороше питання. За рекомендаціями МОЗ 2025, оптимальна тактика залежить від клінічної ситуації. Уточніть деталі.',
+  'Зверну увагу на рекомендації ESC/EAS 2025. У пацієнтів з таким профілем ризику розгляньте комбіновану терапію.',
+  'За оновленими протоколами слід враховувати супутню патологію. Більше даних про пацієнта?',
+  'Хороше клінічне питання. Диференційний підхід включає кілька кроків. Розписати алгоритм покроково?',
+];
+let ri=0;
+function gt(){return new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});}
+function addMsg(t,r){
+  const s=document.getElementById('chat-scroll');
+  const d=document.createElement('div');d.className='msg '+r;
+  d.innerHTML=`<div class="bubble ${r}">${t.replace(/\n/g,'<br>')}</div><div class="msg-time">${gt()}</div>`;
+  s.appendChild(d);s.scrollTop=s.scrollHeight;
+}
+function showTyping(){const s=document.getElementById('chat-scroll');const d=document.createElement('div');d.className='msg bot';d.id='typ';d.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';s.appendChild(d);s.scrollTop=s.scrollHeight;}
+function removeTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+function sendMessage(){const i=document.getElementById('chat-input');const t=i.value.trim();if(!t)return;i.value='';addMsg(t,'user');showTyping();setTimeout(()=>{removeTyping();addMsg(defResp[ri++%defResp.length],'bot');},900+Math.random()*600);}
+function askChip(t){switchView('ai');addMsg(t,'user');showTyping();setTimeout(()=>{removeTyping();addMsg(aiResp[t]||defResp[0],'bot');},800);}
+function handleKey(e){if(e.key==='Enter')sendMessage();}
+
+/* ===== КАЛЬКУЛЯТОРИ ===== */
+const calcDefs = {
+  cha2ds2: {
+    title:'🫀 CHA₂DS₂-VASc',
+    render: ()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Шкала ризику інсульту та системної емболії при фібриляції передсердь</p>
+      <div class="checkbox-group">
+        <label class="chk-label"><input type="checkbox" id="c_chf"> Серцева недостатність (+1)</label>
+        <label class="chk-label"><input type="checkbox" id="c_htn"> Артеріальна гіпертензія (+1)</label>
+        <label class="chk-label"><input type="checkbox" id="c_age75"> Вік ≥75 років (+2)</label>
+        <label class="chk-label"><input type="checkbox" id="c_dm"> Цукровий діабет (+1)</label>
+        <label class="chk-label"><input type="checkbox" id="c_stroke"> Інсульт/ТІА в анамнезі (+2)</label>
+        <label class="chk-label"><input type="checkbox" id="c_vasc"> Судинна хвороба (+1)</label>
+        <label class="chk-label"><input type="checkbox" id="c_age65"> Вік 65–74 роки (+1)</label>
+        <label class="chk-label"><input type="checkbox" id="c_female"> Жіноча стать (+1)</label>
+      </div>
+      <button class="calc-btn" onclick="calcCha2ds2()">Розрахувати</button>
+      <div class="result-box" id="res_cha2ds2"></div>
+    `,
+    calc: ()=>{
+      const ids=['c_chf','c_htn','c_age75','c_dm','c_stroke','c_vasc','c_age65','c_female'];
+      const pts=[1,1,2,1,2,1,1,1];
+      let score=0;
+      ids.forEach((id,i)=>{if(document.getElementById(id).checked)score+=pts[i];});
+      const box=document.getElementById('res_cha2ds2');
+      let cls,lbl,desc;
+      if(score===0){cls='result-low';lbl='Низький ризик';desc='Антикоагулянти не показані. Щорічна переоцінка ризику.';}
+      else if(score===1){cls='result-mod';lbl='Проміжний ризик';desc='Рекомендовано розглянути антикоагулянтну терапію (для жінок лише за рахунок статі — не показані).';}
+      else{cls='result-high';lbl='Високий ризик';desc='Оральні антикоагулянти показані (перевагу надають НОАК над варфарином). Зважити ризик кровотечі (HAS-BLED).';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${score} балів</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  score2: {
+    title:'📊 SCORE2',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">10-річний ризик фатальних та нефатальних серцево-судинних подій (ESC 2021)</p>
+      <div class="field"><label>Вік (років)</label><input type="number" id="s2_age" placeholder="40–69" min="40" max="69"></div>
+      <div class="field"><label>Стать</label><select id="s2_sex"><option value="m">Чоловік</option><option value="f">Жінка</option></select></div>
+      <div class="field"><label>Систолічний АТ (мм рт.ст.)</label><input type="number" id="s2_sbp" placeholder="120"></div>
+      <div class="field"><label>Загальний холестерин (ммоль/л)</label><input type="number" id="s2_chol" placeholder="5.0" step="0.1"></div>
+      <div class="field"><label>HDL-холестерин (ммоль/л)</label><input type="number" id="s2_hdl" placeholder="1.2" step="0.1"></div>
+      <label class="chk-label" style="margin-bottom:12px"><input type="checkbox" id="s2_smoke"> Курить зараз</label>
+      <button class="calc-btn" onclick="calcScore2()">Розрахувати ризик</button>
+      <div class="result-box" id="res_score2"></div>
+    `,
+    calc:()=>{
+      const age=+document.getElementById('s2_age').value;
+      const sex=document.getElementById('s2_sex').value;
+      const sbp=+document.getElementById('s2_sbp').value;
+      const chol=+document.getElementById('s2_chol').value;
+      const hdl=+document.getElementById('s2_hdl').value;
+      const smoke=document.getElementById('s2_smoke').checked;
+      if(!age||!sbp||!chol||!hdl){alert('Заповніть усі поля');return;}
+      // Спрощена оцінка SCORE2 (апроксимація)
+      let base = (age-40)*0.12 + (sbp-120)*0.02 + (chol-5)*0.15 - hdl*0.3;
+      if(sex==='m') base += 0.5;
+      if(smoke) base += 0.6;
+      let risk = Math.max(1, Math.min(40, Math.round(Math.exp(base)*2.5)));
+      const box=document.getElementById('res_score2');
+      let cls,lbl,desc;
+      if(risk<5){cls='result-low';lbl='Низький ризик';desc='Підтримуйте здоровий спосіб життя. Повторна оцінка через 5 років.';}
+      else if(risk<10){cls='result-mod';lbl='Помірний ризик';desc='Корекція способу життя, контроль факторів ризику. Розгляньте медикаментозну терапію при стійких факторах ризику.';}
+      else if(risk<20){cls='result-high';lbl='Високий ризик';desc='Активна медикаментозна корекція всіх факторів ризику. Статини рекомендовані.';}
+      else{cls='result-high';lbl='Дуже високий ризик';desc='Негайна інтенсивна терапія. Ціль LDL <1.4 ммоль/л. Статини + езетиміб або PCSK9-інгібітори.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${risk}%</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  wells_pe: {
+    title:'🫁 Wells для ТЕЛА',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Клінічна імовірність тромбоемболії легеневої артерії</p>
+      <div class="checkbox-group">
+        <label class="chk-label"><input type="checkbox" id="w_dvt"> Клінічні ознаки ТГВ (+3)</label>
+        <label class="chk-label"><input type="checkbox" id="w_alt"> ТЕЛА найімовірніший діагноз (+3)</label>
+        <label class="chk-label"><input type="checkbox" id="w_hr"> ЧСС >100/хв (+1.5)</label>
+        <label class="chk-label"><input type="checkbox" id="w_immob"> Іммобілізація / операція <4 тижні (+1.5)</label>
+        <label class="chk-label"><input type="checkbox" id="w_prev"> ТГВ/ТЕЛА в анамнезі (+1.5)</label>
+        <label class="chk-label"><input type="checkbox" id="w_hemo"> Кровохаркання (+1)</label>
+        <label class="chk-label"><input type="checkbox" id="w_malig"> Онкологія (+1)</label>
+      </div>
+      <button class="calc-btn" onclick="calcWells()">Розрахувати</button>
+      <div class="result-box" id="res_wells"></div>
+    `,
+    calc:()=>{
+      const fields=[['w_dvt',3],['w_alt',3],['w_hr',1.5],['w_immob',1.5],['w_prev',1.5],['w_hemo',1],['w_malig',1]];
+      let score=0;fields.forEach(([id,v])=>{if(document.getElementById(id).checked)score+=v;});
+      const box=document.getElementById('res_wells');
+      let cls,lbl,desc;
+      if(score<=1){cls='result-low';lbl='Низька імовірність';desc='ТЕЛА малоймовірна. Визначте D-димер. Якщо негативний — ТЕЛА виключена.';}
+      else if(score<=6){cls='result-mod';lbl='Середня імовірність';desc='КТ-ангіографія рекомендована. D-димер може бути першим кроком при відсутності КТ.';}
+      else{cls='result-high';lbl='Висока імовірність';desc='Негайна КТ-ангіографія або ехокардіографія. Розгляньте емпіричну антикоагуляцію до верифікації.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${score} балів</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  grace: {
+    title:'💔 GRACE Score',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Ризик смерті при гострому коронарному синдромі (госпітальний + 6 місяців)</p>
+      <div class="field"><label>Вік (років)</label><input type="number" id="g_age" placeholder="65"></div>
+      <div class="field"><label>ЧСС при надходженні (уд/хв)</label><input type="number" id="g_hr" placeholder="80"></div>
+      <div class="field"><label>Систолічний АТ (мм рт.ст.)</label><input type="number" id="g_sbp" placeholder="130"></div>
+      <div class="field"><label>Креатинін (мкмоль/л)</label><input type="number" id="g_cr" placeholder="90"></div>
+      <label class="chk-label" style="margin-bottom:8px"><input type="checkbox" id="g_dev"> Зупинка серця при надходженні (+43)</label>
+      <label class="chk-label" style="margin-bottom:8px"><input type="checkbox" id="g_elev"> Відхилення ST (+28)</label>
+      <label class="chk-label" style="margin-bottom:12px"><input type="checkbox" id="g_marker"> Підвищені маркери некрозу (+14)</label>
+      <button class="calc-btn" onclick="calcGrace()">Розрахувати</button>
+      <div class="result-box" id="res_grace"></div>
+    `,
+    calc:()=>{
+      const age=+document.getElementById('g_age').value;
+      const hr=+document.getElementById('g_hr').value;
+      const sbp=+document.getElementById('g_sbp').value;
+      const cr=+document.getElementById('g_cr').value;
+      if(!age||!hr||!sbp||!cr){alert('Заповніть усі поля');return;}
+      let score=0;
+      // Вік
+      if(age<30)score+=0;else if(age<40)score+=8;else if(age<50)score+=25;else if(age<60)score+=41;else if(age<70)score+=58;else if(age<80)score+=75;else score+=91;
+      // ЧСС
+      if(hr<50)score+=0;else if(hr<70)score+=3;else if(hr<90)score+=9;else if(hr<110)score+=15;else if(hr<150)score+=24;else if(hr<200)score+=38;else score+=46;
+      // САТ
+      if(sbp<80)score+=58;else if(sbp<100)score+=53;else if(sbp<120)score+=43;else if(sbp<140)score+=34;else if(sbp<160)score+=24;else if(sbp<200)score+=10;else score+=0;
+      // Креатинін
+      if(cr<35)score+=1;else if(cr<70)score+=4;else if(cr<105)score+=7;else if(cr<140)score+=10;else if(cr<175)score+=13;else if(cr<350)score+=21;else score+=28;
+      if(document.getElementById('g_dev').checked)score+=43;
+      if(document.getElementById('g_elev').checked)score+=28;
+      if(document.getElementById('g_marker').checked)score+=14;
+      const box=document.getElementById('res_grace');
+      let cls,lbl,desc;
+      if(score<109){cls='result-low';lbl='Низький ризик (<1%)';desc='Консервативне лікування. Неінвазивне обстеження перед випискою.';}
+      else if(score<140){cls='result-mod';lbl='Середній ризик (1–3%)';desc='Рання інвазивна стратегія (<72 год). Подвійна антиагрегантна терапія.';}
+      else{cls='result-high';lbl='Високий ризик (>3%)';desc='Термінова інвазивна стратегія (<24 год). Розгляньте GP IIb/IIIa або антикоагуляцію.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${score} балів</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  egfr: {
+    title:'🫘 eGFR (CKD-EPI)',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Розрахункова швидкість клубочкової фільтрації за рівнянням CKD-EPI 2021</p>
+      <div class="field"><label>Креатинін сироватки (мкмоль/л)</label><input type="number" id="e_cr" placeholder="90"></div>
+      <div class="field"><label>Вік (років)</label><input type="number" id="e_age" placeholder="55"></div>
+      <div class="field"><label>Стать</label><select id="e_sex"><option value="m">Чоловік</option><option value="f">Жінка</option></select></div>
+      <button class="calc-btn" onclick="calcEgfr()">Розрахувати eGFR</button>
+      <div class="result-box" id="res_egfr"></div>
+    `,
+    calc:()=>{
+      const crMkM=+document.getElementById('e_cr').value;
+      const age=+document.getElementById('e_age').value;
+      const sex=document.getElementById('e_sex').value;
+      if(!crMkM||!age){alert('Заповніть усі поля');return;}
+      const cr=crMkM/88.4; // конвертація в мг/дл
+      let kappa=sex==='f'?0.7:0.9;
+      let alpha=sex==='f'?-0.241:-0.302;
+      let sexFactor=sex==='f'?1.012:1;
+      let ratio=cr/kappa;
+      let egfr=142*Math.pow(Math.min(ratio,1),alpha)*Math.pow(Math.max(ratio,1),-1.200)*Math.pow(0.9938,age)*sexFactor;
+      egfr=Math.round(egfr);
+      const box=document.getElementById('res_egfr');
+      let cls,lbl,desc,stage;
+      if(egfr>=90){cls='result-low';stage='G1';lbl='Норма або висока';desc='Функція нирок збережена. Моніторинг за наявності факторів ризику ХХН.';}
+      else if(egfr>=60){cls='result-low';stage='G2';lbl='Незначно знижена';desc='Спостереження. Корекції доз більшості препаратів не потребує.';}
+      else if(egfr>=45){cls='result-mod';stage='G3а';lbl='Помірно знижена';desc='Коригуйте дози нефротоксичних препаратів. Нефролог при прогресуванні.';}
+      else if(egfr>=30){cls='result-mod';stage='G3б';lbl='Суттєво знижена';desc='Консультація нефролога. Обережно з НПЗП, метформіном. Корекція дози.';}
+      else if(egfr>=15){cls='result-high';stage='G4';lbl='Тяжко знижена';desc='Підготовка до ниркової замісної терапії. Нефролог обов\'язково.';}
+      else{cls='result-high';stage='G5';lbl='Ниркова недостатність';desc='Діаліз або трансплантація. Уникайте нефротоксинів. Більшість препаратів потребують корекції.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${egfr} мл/хв/1.73м²</div><div class="result-label">ХХН стадія ${stage} — ${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  cockcroft: {
+    title:'⚗️ Кокрофт-Голт',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Кліренс креатиніну для корекції дозування препаратів при ХХН</p>
+      <div class="field"><label>Вік (років)</label><input type="number" id="cg_age" placeholder="60"></div>
+      <div class="field"><label>Маса тіла (кг)</label><input type="number" id="cg_wt" placeholder="70"></div>
+      <div class="field"><label>Креатинін сироватки (мкмоль/л)</label><input type="number" id="cg_cr" placeholder="110"></div>
+      <div class="field"><label>Стать</label><select id="cg_sex"><option value="m">Чоловік</option><option value="f">Жінка</option></select></div>
+      <button class="calc-btn" onclick="calcCockcroft()">Розрахувати</button>
+      <div class="result-box" id="res_cg"></div>
+    `,
+    calc:()=>{
+      const age=+document.getElementById('cg_age').value;
+      const wt=+document.getElementById('cg_wt').value;
+      const cr=+document.getElementById('cg_cr').value;
+      const sex=document.getElementById('cg_sex').value;
+      if(!age||!wt||!cr){alert('Заповніть усі поля');return;}
+      let cl=((140-age)*wt)/(cr*0.815);
+      if(sex==='f')cl*=0.85;
+      cl=Math.round(cl);
+      const box=document.getElementById('res_cg');
+      let cls,lbl,desc;
+      if(cl>=60){cls='result-low';lbl='Нормальна функція нирок';desc='Стандартні дози препаратів. Корекції не потребує.';}
+      else if(cl>=30){cls='result-mod';lbl='Помірне зниження';desc='Корекція дози: метформін (обережно <45), НОАК (зменшення), антибіотики.';}
+      else if(cl>=15){cls='result-high';lbl='Тяжке зниження';desc='Значна корекція доз більшості препаратів. Уникати нефротоксинів.';}
+      else{cls='result-high';lbl='Термінальна ниркова недостатність';desc='Використовуйте лише препарати, безпечні при анурії. Діаліз.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${cl} мл/хв</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  phq9: {
+    title:'🧠 PHQ-9 Депресія',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">За останні 2 тижні наскільки часто вас турбували такі проблеми?</p>
+      ${[
+        'Мало цікавості або задоволення від справ',
+        'Пригнічений настрій, безнадія',
+        'Порушення сну (надто мало або надто багато)',
+        'Втома, нестача енергії',
+        'Поганий апетит або переїдання',
+        'Відчуття своєї нікчемності або провини',
+        'Труднощі з концентрацією уваги',
+        'Сповільнені рухи або навпаки — метушливість',
+        'Думки про смерть або самоушкодження'
+      ].map((q,i)=>`
+        <div class="field">
+          <label>${i+1}. ${q}</label>
+          <select id="phq_${i}">
+            <option value="0">Жодного разу</option>
+            <option value="1">Кілька днів</option>
+            <option value="2">Більше половини днів</option>
+            <option value="3">Майже щодня</option>
+          </select>
+        </div>
+      `).join('')}
+      <button class="calc-btn" onclick="calcPhq9()">Оцінити</button>
+      <div class="result-box" id="res_phq9"></div>
+    `,
+    calc:()=>{
+      let score=0;
+      for(let i=0;i<9;i++) score+=+document.getElementById(`phq_${i}`).value;
+      const box=document.getElementById('res_phq9');
+      let cls,lbl,desc;
+      if(score<=4){cls='result-low';lbl='Мінімальна або відсутня депресія';desc='Повторний скринінг рекомендовано через 1 рік або при появі скарг.';}
+      else if(score<=9){cls='result-mod';lbl='Легка депресія';desc='Активне спостереження. Психоедукація, корекція способу життя. Повторна оцінка через 1 місяць.';}
+      else if(score<=14){cls='result-mod';lbl='Помірна депресія';desc='Рекомендовані психотерапія (КПТ) та/або антидепресанти. Направлення до психіатра.';}
+      else if(score<=19){cls='result-high';lbl='Помірно тяжка депресія';desc='Антидепресанти + психотерапія. Терміновий огляд психіатра. Оцінка суїцидального ризику.';}
+      else{cls='result-high';lbl='Тяжка депресія';desc='Негайна консультація психіатра. Розгляньте госпіталізацію. Антидепресанти + аугментація.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${score}/27 балів</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  gad7: {
+    title:'😟 GAD-7 Тривога',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">За останні 2 тижні наскільки часто вас турбували такі проблеми?</p>
+      ${[
+        'Відчуття нервозності, тривоги або збудження',
+        'Нездатність зупинити або контролювати хвилювання',
+        'Надмірне занепокоєння різними речами',
+        'Труднощі з розслабленням',
+        'Така неспокійність, що важко сидіти на місці',
+        'Роздратованість або дратівливість',
+        'Страх, ніби може статися щось жахливе'
+      ].map((q,i)=>`
+        <div class="field">
+          <label>${i+1}. ${q}</label>
+          <select id="gad_${i}">
+            <option value="0">Жодного разу</option>
+            <option value="1">Кілька днів</option>
+            <option value="2">Більше половини днів</option>
+            <option value="3">Майже щодня</option>
+          </select>
+        </div>
+      `).join('')}
+      <button class="calc-btn" onclick="calcGad7()">Оцінити</button>
+      <div class="result-box" id="res_gad7"></div>
+    `,
+    calc:()=>{
+      let score=0;
+      for(let i=0;i<7;i++) score+=+document.getElementById(`gad_${i}`).value;
+      const box=document.getElementById('res_gad7');
+      let cls,lbl,desc;
+      if(score<=4){cls='result-low';lbl='Мінімальна тривога';desc='Клінічно значущої тривоги немає. Рекомендації щодо гігієни сну та стрес-менеджменту.';}
+      else if(score<=9){cls='result-mod';lbl='Легка тривога';desc='Психоедукація, релаксаційні техніки. Спостереження. Повторний скринінг через 1 міс.';}
+      else if(score<=14){cls='result-mod';lbl='Помірна тривога';desc='Психотерапія (КПТ) є методом першої лінії. Розгляньте СІЗЗС/ІССЗН при неефективності.';}
+      else{cls='result-high';lbl='Тяжка тривога';desc='Направлення до психіатра. Комбінована терапія: психотерапія + фармакотерапія.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${score}/21 бал</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  findrisc: {
+    title:'🩸 FINDRISC — ризик ЦД',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Фінська шкала ризику розвитку цукрового діабету 2 типу протягом 10 років</p>
+      <div class="field"><label>Вік</label><select id="fr_age"><option value="0">До 45 років</option><option value="2">45–54 роки</option><option value="3">55–64 роки</option><option value="4">65 і більше</option></select></div>
+      <div class="field"><label>ІМТ</label><select id="fr_bmi"><option value="0">Менше 25</option><option value="1">25–30</option><option value="3">Більше 30</option></select></div>
+      <div class="field"><label>Обхват талії</label><select id="fr_waist">
+        <option value="0">Ч: <94 / Ж: <80 см</option>
+        <option value="3">Ч: 94–102 / Ж: 80–88 см</option>
+        <option value="4">Ч: >102 / Ж: >88 см</option>
+      </select></div>
+      <div class="field"><label>Фізична активність (≥30 хв/день)</label><select id="fr_act"><option value="0">Так, щодня</option><option value="2">Ні</option></select></div>
+      <div class="field"><label>Вживання овочів/фруктів</label><select id="fr_veg"><option value="0">Щодня</option><option value="1">Не щодня</option></select></div>
+      <label class="chk-label" style="margin-bottom:8px"><input type="checkbox" id="fr_htn"> Артеріальна гіпертензія (+2)</label>
+      <label class="chk-label" style="margin-bottom:8px"><input type="checkbox" id="fr_glucose"> Гіперглікемія в анамнезі (+5)</label>
+      <label class="chk-label" style="margin-bottom:12px"><input type="checkbox" id="fr_family"> ЦД у родичів (+5)</label>
+      <button class="calc-btn" onclick="calcFindrisc()">Розрахувати ризик</button>
+      <div class="result-box" id="res_findrisc"></div>
+    `,
+    calc:()=>{
+      let score=+document.getElementById('fr_age').value + +document.getElementById('fr_bmi').value +
+        +document.getElementById('fr_waist').value + +document.getElementById('fr_act').value +
+        +document.getElementById('fr_veg').value;
+      if(document.getElementById('fr_htn').checked)score+=2;
+      if(document.getElementById('fr_glucose').checked)score+=5;
+      if(document.getElementById('fr_family').checked)score+=5;
+      const box=document.getElementById('res_findrisc');
+      let cls,lbl,desc;
+      if(score<7){cls='result-low';lbl='Низький ризик (~1%)';desc='1 із 100 розвине ЦД 2 типу. Загальні рекомендації щодо здорового способу життя.';}
+      else if(score<12){cls='result-low';lbl='Злегка підвищений ризик (~4%)';desc='Корекція способу життя: збільшення фізичної активності, здорове харчування.';}
+      else if(score<15){cls='result-mod';lbl='Помірний ризик (~17%)';desc='Вимірюйте глюкозу натще та HbA1c. Інтенсивна зміна способу життя.';}
+      else if(score<20){cls='result-high';lbl='Високий ризик (~33%)';desc='Обстеження на предіабет. Розгляньте профілактичний прийом метформіну.';}
+      else{cls='result-high';lbl='Дуже високий ризик (~50%)';desc='Негайне обстеження. ОГТТ. Ймовірно, вже є ЦД або предіабет.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${score} балів</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  stop_bang: {
+    title:'😴 STOP-BANG — апное',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Скринінг обструктивного апное уві сні</p>
+      <div class="checkbox-group">
+        <label class="chk-label"><input type="checkbox" id="sb_s"> <b>S</b>noring — гучно хропете?</label>
+        <label class="chk-label"><input type="checkbox" id="sb_t"> <b>T</b>ired — часто стомлені / сонні вдень?</label>
+        <label class="chk-label"><input type="checkbox" id="sb_o"> <b>O</b>bserved — хтось помічав зупинки дихання?</label>
+        <label class="chk-label"><input type="checkbox" id="sb_p"> <b>P</b>ressure — АГ або лікування гіпертензії?</label>
+        <label class="chk-label"><input type="checkbox" id="sb_b"> <b>B</b>MI >35?</label>
+        <label class="chk-label"><input type="checkbox" id="sb_a"> <b>A</b>ge >50 років?</label>
+        <label class="chk-label"><input type="checkbox" id="sb_n"> <b>N</b>eck >40 см (обхват шиї)?</label>
+        <label class="chk-label"><input type="checkbox" id="sb_g"> <b>G</b>ender — чоловіча стать?</label>
+      </div>
+      <button class="calc-btn" onclick="calcStopBang()">Розрахувати</button>
+      <div class="result-box" id="res_stop_bang"></div>
+    `,
+    calc:()=>{
+      const ids=['sb_s','sb_t','sb_o','sb_p','sb_b','sb_a','sb_n','sb_g'];
+      let score=ids.filter(id=>document.getElementById(id).checked).length;
+      const box=document.getElementById('res_stop_bang');
+      let cls,lbl,desc;
+      if(score<=2){cls='result-low';lbl='Низький ризик ОАС';desc='Обструктивне апное малоймовірне. Полісомнографія не показана.';}
+      else if(score<=4){cls='result-mod';lbl='Середній ризик ОАС';desc='Рекомендована нічна пульсоксиметрія або домашнє дослідження сну. Консультація сомнолога.';}
+      else{cls='result-high';lbl='Високий ризик ОАС';desc='Висока імовірність тяжкого ОАС. Направте на полісомнографію. CPAP-терапія після підтвердження.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${score}/8 балів</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  },
+
+  bmi: {
+    title:'⚖️ ІМТ та ожиріння',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Індекс маси тіла та класифікація ожиріння за ВООЗ</p>
+      <div class="field"><label>Зріст (см)</label><input type="number" id="bmi_h" placeholder="170"></div>
+      <div class="field"><label>Маса тіла (кг)</label><input type="number" id="bmi_w" placeholder="75"></div>
+      <div class="field"><label>Обхват талії (см)</label><input type="number" id="bmi_wc" placeholder="90"></div>
+      <div class="field"><label>Стать</label><select id="bmi_sex"><option value="m">Чоловік</option><option value="f">Жінка</option></select></div>
+      <button class="calc-btn" onclick="calcBmi()">Розрахувати</button>
+      <div class="result-box" id="res_bmi"></div>
+    `,
+    calc:()=>{
+      const h=+document.getElementById('bmi_h').value/100;
+      const w=+document.getElementById('bmi_w').value;
+      const wc=+document.getElementById('bmi_wc').value;
+      const sex=document.getElementById('bmi_sex').value;
+      if(!h||!w){alert('Заповніть зріст та вагу');return;}
+      const bmi=+(w/(h*h)).toFixed(1);
+      const wcHigh=wc&&((sex==='m'&&wc>102)||(sex==='f'&&wc>88));
+      const box=document.getElementById('res_bmi');
+      let cls,lbl,desc;
+      if(bmi<18.5){cls='result-mod';lbl='Дефіцит маси тіла';desc='Обстеження на причини: ендокринні, гастроентерологічні, онкологічні патології. Нутритивна підтримка.';}
+      else if(bmi<25){cls='result-low';lbl='Нормальна маса тіла';desc='Підтримуйте поточний рівень фізичної активності та збалансоване харчування.';}
+      else if(bmi<30){cls='result-mod';lbl='Надмірна маса (передожиріння)';desc='Корекція дієти та збільшення фізичної активності. Скринінг на АГ, ЦД, дисліпідемію.';}
+      else if(bmi<35){cls='result-high';lbl='Ожиріння 1 ступеня';desc='Комплексне лікування ожиріння. Розгляньте фармакотерапію (орлістат, GLP-1 агоністи).';}
+      else if(bmi<40){cls='result-high';lbl='Ожиріння 2 ступеня';desc='Інтенсивна програма схуднення. Розгляньте баріатричну хірургію як опцію.';}
+      else{cls='result-high';lbl='Ожиріння 3 ступеня (морбідне)';desc='Баріатрична хірургія рекомендована. Мультидисциплінарна команда: ендокринолог, хірург, психолог.';}
+      const wcTxt=wc?(wcHigh?` Обхват талії ${wc} см — підвищений ризик абдомінального ожиріння.`:` Обхват талії ${wc} см — норма.`):'';
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">ІМТ: ${bmi}</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}${wcTxt}</div>`;
+    }
+  },
+
+  child_pugh: {
+    title:'🟡 Child-Pugh',
+    render:()=>`
+      <p style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5">Класифікація тяжкості цирозу печінки (оцінка резервної функції)</p>
+      <div class="field"><label>Білірубін (мкмоль/л)</label><select id="cp_bil"><option value="1">&lt;34</option><option value="2">34–51</option><option value="3">&gt;51</option></select></div>
+      <div class="field"><label>Альбумін (г/л)</label><select id="cp_alb"><option value="1">&gt;35</option><option value="2">28–35</option><option value="3">&lt;28</option></select></div>
+      <div class="field"><label>МНВ (протромбіновий час)</label><select id="cp_pt"><option value="1">&lt;1.7</option><option value="2">1.7–2.3</option><option value="3">&gt;2.3</option></select></div>
+      <div class="field"><label>Асцит</label><select id="cp_asc"><option value="1">Відсутній</option><option value="2">Легкий/помірний</option><option value="3">Тяжкий/рефрактерний</option></select></div>
+      <div class="field"><label>Печінкова енцефалопатія</label><select id="cp_enc"><option value="1">Відсутня</option><option value="2">Ст. I–II</option><option value="3">Ст. III–IV</option></select></div>
+      <button class="calc-btn" onclick="calcChildPugh()">Розрахувати клас</button>
+      <div class="result-box" id="res_cp"></div>
+    `,
+    calc:()=>{
+      const score=[['cp_bil','cp_alb','cp_pt','cp_asc','cp_enc']].flat().reduce((s,id)=>s+ +document.getElementById(id).value,0);
+      const box=document.getElementById('res_cp');
+      let cls,lbl,desc;
+      if(score<=6){cls='result-low';lbl='Клас A (компенсований)';desc='Однорічна виживаність ~100%. Стандартні дози препаратів. Планова терапія можлива.';}
+      else if(score<=9){cls='result-mod';lbl='Клас B (субкомпенсований)';desc='Однорічна виживаність ~80%. Обережне застосування гепатотоксичних препаратів. Розгляньте TIPS.';}
+      else{cls='result-high';lbl='Клас C (декомпенсований)';desc='Однорічна виживаність ~45%. Направлення до центру трансплантології. Паліативна підтримка.';}
+      box.className=`result-box show ${cls}`;
+      box.innerHTML=`<div class="result-score">${score} балів</div><div class="result-label">${lbl}</div><div class="result-desc">${desc}</div>`;
+    }
+  }
+};
+
+function openCalc(id){
+  const def=calcDefs[id];
+  if(!def)return;
+  document.getElementById('calc-panel-title').textContent=def.title;
+  document.getElementById('calc-panel-body').innerHTML=def.render();
+  document.getElementById('calc-list').style.display='none';
+  document.getElementById('calc-panel').style.display='flex';
+  // Scroll to top
+  document.getElementById('calc-panel-body').scrollTop=0;
+}
+
+function closeCalc(){
+  document.getElementById('calc-list').style.display='flex';
+  document.getElementById('calc-panel').style.display='none';
+}
+
+// Прив'язуємо calc функції
+function calcCha2ds2(){calcDefs.cha2ds2.calc();}
+function calcScore2(){calcDefs.score2.calc();}
+function calcWells(){calcDefs.wells_pe.calc();}
+function calcGrace(){calcDefs.grace.calc();}
+function calcEgfr(){calcDefs.egfr.calc();}
+function calcCockcroft(){calcDefs.cockcroft.calc();}
+function calcPhq9(){calcDefs.phq9.calc();}
+function calcGad7(){calcDefs.gad7.calc();}
+function calcFindrisc(){calcDefs.findrisc.calc();}
+function calcStopBang(){calcDefs.stop_bang.calc();}
+function calcBmi(){calcDefs.bmi.calc();}
+function calcChildPugh(){calcDefs.child_pugh.calc();}
+</script>
+
+<div id="pwa-banner" class="hidden">
+  <span>📲</span><span>Встановити MedHub як додаток</span><span onclick="document.getElementById('pwa-banner').classList.add('hidden')" style="opacity:0.7;margin-left:8px">✕</span>
+</div>
+
+<script>
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+// Install prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('pwa-banner');
+  banner.classList.remove('hidden');
+  banner.addEventListener('click', async (ev) => {
+    if (ev.target.textContent === '✕') return;
+    banner.classList.add('hidden');
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  });
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('pwa-banner').classList.add('hidden');
+});
+</script>
+</body>
+</html>
